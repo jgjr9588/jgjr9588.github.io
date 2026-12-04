@@ -3,77 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Create your PACEiD account. Your running network.">
-<title>PACEiD — Your Account</title>
+<meta name="description" content="Create your PACEiD runner profile. Your running network.">
+<title>PACEiD — Your Runner Profile</title>
 <style>
-:root{--navy:#07111f;--navy2:#0c1a2d;--green:#b8ff38;--white:#f7f9fc;--muted:#9eacbd;--line:rgba(255,255,255,.12)}
+:root{--navy:#07111f;--navy2:#0c1a2d;--green:#b8ff38;--white:#f7f9fc;--muted:#9eacbd;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:24px 16px;display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,var(--navy),#0b1728 55%,#07111f);color:var(--white)}
-.wrap{width:100%;max-width:440px}
+body{margin:0;min-height:100vh;padding:24px 16px 48px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,var(--navy),#0b1728 55%,#07111f);color:var(--white)}
+.wrap{width:100%;max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-size:24px;font-weight:900;letter-spacing:.08em}
 .tag{color:var(--muted);font-size:12px;margin-top:4px}
-.card{margin-top:24px;padding:25px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
-h1{font-size:25px;margin:0 0 8px}
-.intro{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 22px}
-label{display:block;font-size:12px;font-weight:800;color:#dce3ec;margin:16px 0 7px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#081525;color:var(--white);font-size:16px;outline:none}
-input:focus{border-color:var(--green)}
-.btn{width:100%;margin-top:20px;border:0;border-radius:13px;padding:15px 18px;font-size:16px;font-weight:900;cursor:pointer;background:var(--green);color:#07111f}
-.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
-.switch button{border:0;background:none;color:var(--green);font-weight:800;font-size:14px;cursor:pointer;padding:5px}
+.card{margin-top:22px;padding:24px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 8px}
+.intro{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+label{display:block;font-size:12px;font-weight:800;color:#dce3ec;margin:15px 0 7px}
+input,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#081525;color:var(--white);font-size:16px;outline:none}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{border-color:var(--green)}
+.hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:900;cursor:pointer;background:var(--green);color:#07111f}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.secondary{background:transparent;color:var(--white);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .message{display:none;margin-top:16px;padding:12px;border-radius:12px;background:rgba(184,255,56,.10);border:1px solid rgba(184,255,56,.25);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .message.error{background:rgba(255,90,90,.09);border-color:rgba(255,90,90,.3)}
-.account{display:none}
-.muted{color:var(--muted);font-size:13px;line-height:1.5}
-.email{font-weight:800;overflow-wrap:anywhere;margin-top:8px}
-.footer{text-align:center;color:#718096;font-size:11px;margin-top:20px}
+#app{display:none}
+#authPanel{max-width:440px;margin:40px auto}
+#authPanel .btn{width:100%;margin-top:20px}
+.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
+.switch button{border:0;background:none;color:var(--green);font-weight:800;font-size:14px;cursor:pointer;padding:5px}
+.preview{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(8,21,37,.65);margin-top:22px}
+.preview-name{font-size:21px;font-weight:850;margin:4px 0}
+.preview-meta{font-size:13px;color:var(--muted)}
+.preview-bio{font-size:14px;line-height:1.5;margin:12px 0 0;white-space:pre-wrap}
+.preview-links{font-size:13px;color:var(--green);overflow-wrap:anywhere;margin-top:10px}
+.email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.footer{text-align:center;color:#718096;font-size:11px;margin-top:22px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:20px}.top{align-items:flex-start}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">PACEiD</div>
-  <div class="tag">YOUR RUNNING NETWORK.</div>
-  <main class="card">
-    <section id="authPanel">
-      <h1 id="heading">Create your account</h1>
-      <p class="intro" id="intro">Your running network starts here. Create an account to claim your place in PACEiD.</p>
-      <form id="authForm">
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
-        <button class="btn" id="submitBtn" type="submit">Create account</button>
+  <header class="top">
+    <div><div class="brand">PACEiD</div><div class="tag">YOUR RUNNING NETWORK.</div></div>
+    <div class="email" id="signedInEmail"></div>
+  </header>
+
+  <main id="authPanel" class="card">
+    <h1 id="heading">Create your account</h1>
+    <p class="intro" id="intro">Your running network starts here. Create an account to claim your place in PACEiD.</p>
+    <form id="authForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+      <button class="btn" id="submitBtn" type="submit">Create account</button>
+    </form>
+    <div class="switch"><span id="switchText">Already have an account?</span> <button type="button" id="switchBtn">Log in</button></div>
+    <div class="message" id="authMessage" role="status" aria-live="polite"></div>
+  </main>
+
+  <main id="app">
+    <section class="card">
+      <h1>Build your runner profile.</h1>
+      <p class="intro">This is your identity in PACEiD. Add the details other runners should see when they find you.</p>
+      <form id="profileForm">
+        <div class="grid">
+          <div>
+            <label for="displayName">Name</label>
+            <input id="displayName" maxlength="60" placeholder="Your name" required>
+          </div>
+          <div>
+            <label for="username">PACEiD username</label>
+            <input id="username" maxlength="24" pattern="[a-z0-9_]{3,24}" placeholder="e.g. josh_runs" required>
+            <div class="hint">3–24 characters. Lowercase letters, numbers and underscores.</div>
+          </div>
+          <div>
+            <label for="location">Location</label>
+            <input id="location" maxlength="100" placeholder="e.g. Pennsylvania">
+          </div>
+          <div>
+            <label for="interests">Running interests</label>
+            <input id="interests" maxlength="180" placeholder="Trails, ultras, road, backyard">
+            <div class="hint">Separate interests with commas.</div>
+          </div>
+        </div>
+        <label for="bio">About you</label>
+        <textarea id="bio" maxlength="500" placeholder="Tell other runners a little about yourself..."></textarea>
+        <div class="grid">
+          <div>
+            <label for="instagram">Instagram link</label>
+            <input id="instagram" type="url" maxlength="300" placeholder="https://instagram.com/yourname">
+          </div>
+          <div>
+            <label for="strava">Strava link</label>
+            <input id="strava" type="url" maxlength="300" placeholder="https://www.strava.com/athletes/...">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="saveBtn" type="submit">Save my profile</button>
+          <button class="btn secondary" id="logoutBtn" type="button">Log out</button>
+        </div>
+        <div class="message" id="profileMessage" role="status" aria-live="polite"></div>
       </form>
-      <div class="switch"><span id="switchText">Already have an account?</span> <button type="button" id="switchBtn">Log in</button></div>
-      <div class="message" id="message" role="status" aria-live="polite"></div>
-    </section>
-    <section class="account" id="accountPanel">
-      <h1>You're signed in.</h1>
-      <p class="intro">Your PACEiD account is connected.</p>
-      <div class="muted">Signed in as</div>
-      <div class="email" id="accountEmail"></div>
-      <p class="muted" style="margin-top:18px">This is the first account milestone. Next we'll connect your runner profile and network.</p>
-      <button class="btn" type="button" id="signOutBtn">Log out</button>
-      <div class="message" id="accountMessage" role="status" aria-live="polite"></div>
+      <div class="preview" id="profilePreview" hidden>
+        <div class="hint">PROFILE PREVIEW</div>
+        <div class="preview-name" id="previewName"></div>
+        <div class="preview-meta" id="previewMeta"></div>
+        <div class="preview-bio" id="previewBio"></div>
+        <div class="preview-meta" id="previewInterests"></div>
+        <div class="preview-links" id="previewLinks"></div>
+      </div>
     </section>
   </main>
   <div class="footer">PACEiD • Your running network</div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://immdywasyhodzqafrvdc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cS2esFWhS4G9GgU5F-9G9A_wQOZVRwS";
 const paceidClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let isLogin = false;
+let currentUser = null;
 
 const authPanel = document.getElementById("authPanel");
-const accountPanel = document.getElementById("accountPanel");
+const app = document.getElementById("app");
 const heading = document.getElementById("heading");
 const intro = document.getElementById("intro");
 const submitBtn = document.getElementById("submitBtn");
 const switchText = document.getElementById("switchText");
 const switchBtn = document.getElementById("switchBtn");
-const message = document.getElementById("message");
+const authMessage = document.getElementById("authMessage");
+const profileMessage = document.getElementById("profileMessage");
 
 function showMessage(el, text, isError=false) {
   el.textContent = text;
@@ -88,57 +152,124 @@ function setMode(login) {
   switchText.textContent = login ? "New to PACEiD?" : "Already have an account?";
   switchBtn.textContent = login ? "Create account" : "Log in";
   document.getElementById("password").autocomplete = login ? "current-password" : "new-password";
-  message.style.display = "none";
+  authMessage.style.display = "none";
 }
 switchBtn.addEventListener("click", () => setMode(!isLogin));
 
 document.getElementById("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   submitBtn.disabled = true;
-  submitBtn.textContent = isLogin ? "Logging in…" : "Creating account…";
-  message.style.display = "none";
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   try {
     const result = isLogin
-      ? await paceidClient.auth.signInWithPassword({ email, password })
-      : await paceidClient.auth.signUp({ email, password });
+      ? await paceidClient.auth.signInWithPassword({email,password})
+      : await paceidClient.auth.signUp({email,password,options:{data:{display_name:"Runner"}}});
     if (result.error) throw result.error;
     if (!isLogin && !result.data.session) {
-      showMessage(message, "Account created. Check your email for a confirmation link, then return here and log in.");
-    } else {
-      showAccount(result.data.user);
+      showMessage(authMessage,"Account created. Check your email for a confirmation link, then return here and log in.");
+    } else if (result.data.user) {
+      await showApp(result.data.user);
     }
   } catch (error) {
-    showMessage(message, error.message || "Something went wrong. Please try again.", true);
+    showMessage(authMessage,error.message || "Something went wrong. Please try again.",true);
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = isLogin ? "Log in" : "Create account";
   }
 });
 
-function showAccount(user) {
+async function showApp(user) {
   if (!user) return;
+  currentUser = user;
   authPanel.style.display = "none";
-  accountPanel.style.display = "block";
-  document.getElementById("accountEmail").textContent = user.email || "Signed-in account";
+  app.style.display = "block";
+  document.getElementById("signedInEmail").textContent = user.email || "";
+  await loadProfile();
 }
-document.getElementById("signOutBtn").addEventListener("click", async () => {
-  const { error } = await paceidClient.auth.signOut();
+
+async function loadProfile() {
+  if (!currentUser) return;
+  profileMessage.style.display = "none";
+  const {data,error} = await paceidClient.from("profiles").select("username,display_name,location,bio,interests,instagram_url,strava_url").eq("id",currentUser.id).maybeSingle();
   if (error) {
-    showMessage(document.getElementById("accountMessage"), error.message, true);
+    showMessage(profileMessage,"We couldn't load your profile: " + error.message,true);
     return;
   }
-  accountPanel.style.display = "none";
+  if (data) {
+    document.getElementById("displayName").value = data.display_name || "";
+    document.getElementById("username").value = data.username || "";
+    document.getElementById("location").value = data.location || "";
+    document.getElementById("bio").value = data.bio || "";
+    document.getElementById("interests").value = (data.interests || []).join(", ");
+    document.getElementById("instagram").value = data.instagram_url || "";
+    document.getElementById("strava").value = data.strava_url || "";
+    if (data.username) renderPreview(data);
+  }
+}
+
+function renderPreview(p) {
+  document.getElementById("profilePreview").hidden = false;
+  document.getElementById("previewName").textContent = p.display_name || "Runner";
+  document.getElementById("previewMeta").textContent = [p.username ? "@" + p.username : "",p.location || ""].filter(Boolean).join(" • ");
+  document.getElementById("previewBio").textContent = p.bio || "";
+  document.getElementById("previewInterests").textContent = (p.interests || []).length ? "Interests: " + p.interests.join(" • ") : "";
+  const links = [p.instagram_url ? "Instagram" : "",p.strava_url ? "Strava" : ""].filter(Boolean);
+  document.getElementById("previewLinks").textContent = links.join("  •  ");
+}
+
+document.getElementById("profileForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) return;
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving…";
+  profileMessage.style.display = "none";
+  const profile = {
+    id: currentUser.id,
+    username: document.getElementById("username").value.trim().toLowerCase(),
+    display_name: document.getElementById("displayName").value.trim(),
+    location: document.getElementById("location").value.trim() || null,
+    bio: document.getElementById("bio").value.trim() || null,
+    interests: document.getElementById("interests").value.split(",").map(x=>x.trim()).filter(Boolean),
+    instagram_url: document.getElementById("instagram").value.trim() || null,
+    strava_url: document.getElementById("strava").value.trim() || null
+  };
+  try {
+    const {error} = await paceidClient.from("profiles").upsert(profile,{onConflict:"id"});
+    if (error) throw error;
+    renderPreview(profile);
+    showMessage(profileMessage,"Your PACEiD runner profile has been saved.");
+  } catch (error) {
+    showMessage(profileMessage,error.message || "We couldn't save your profile. Please try again.",true);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save my profile";
+  }
+});
+
+async function logOut() {
+  const {error} = await paceidClient.auth.signOut();
+  if (error) {
+    showMessage(profileMessage,error.message,true);
+    return;
+  }
+  currentUser = null;
+  app.style.display = "none";
   authPanel.style.display = "block";
   document.getElementById("authForm").reset();
+  document.getElementById("profileForm").reset();
+  document.getElementById("profilePreview").hidden = true;
+  document.getElementById("signedInEmail").textContent = "";
   setMode(true);
-});
+}
+document.getElementById("logoutBtn").addEventListener("click",logOut);
+
 paceidClient.auth.getSession().then(({data}) => {
-  if (data.session) showAccount(data.session.user);
+  if (data.session) showApp(data.session.user);
 });
-paceidClient.auth.onAuthStateChange((_event, session) => {
-  if (session) showAccount(session.user);
+paceidClient.auth.onAuthStateChange((_event,session) => {
+  if (session && (!currentUser || currentUser.id !== session.user.id)) showApp(session.user);
 });
 </script>
 </body>
