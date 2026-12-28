@@ -58,7 +58,7 @@ input:focus,textarea:focus{border-color:var(--green)}
     <form id="authForm">
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <label for="password">Password</label>
+      <label id="passwordLabel" for="password">Password</label>
       <input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
       <button class="btn" id="submitBtn" type="submit">Create account</button>
     </form>
@@ -181,7 +181,8 @@ function setMode(login) {
   document.getElementById("password").autocomplete = login ? "current-password" : "new-password";
   isPasswordResetRequest = false;
   document.getElementById("password").required = true;
-  document.getElementById("password").parentElement.style.display = "";
+  document.getElementById("passwordLabel").style.display = "";
+  document.getElementById("password").style.display = "";
   document.getElementById("forgotBtn").style.display = login ? "inline" : "none";
   authMessage.style.display = "none";
 }
@@ -192,7 +193,8 @@ document.getElementById("forgotBtn").addEventListener("click", () => {
   heading.textContent = "Reset your password";
   intro.textContent = "Enter the email address on your PACEiD account. We’ll send you a secure link to choose a new password.";
   document.getElementById("password").required = false;
-  document.getElementById("password").parentElement.style.display = "none";
+  document.getElementById("passwordLabel").style.display = "none";
+  document.getElementById("password").style.display = "none";
   submitBtn.textContent = "Send reset link";
   document.getElementById("forgotBtn").style.display = "none";
   switchText.textContent = "Remembered it?";
@@ -249,7 +251,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
     showMessage(authMessage,error.message || "Something went wrong. Please try again.",true);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = isLogin ? "Log in" : "Create account";
+    submitBtn.textContent = isPasswordResetRequest ? "Send reset link" : (isLogin ? "Log in" : "Create account");
   }
 });
 
