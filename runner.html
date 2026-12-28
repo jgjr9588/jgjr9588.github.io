@@ -22,6 +22,7 @@ h1{font-size:30px;line-height:1.12;margin:0}.username,.location{color:var(--mute
 .footer{margin-top:22px;text-align:center;color:#718096;font-size:11px}
 .status{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:14px;line-height:1.5}
 .label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:850;margin-top:22px}
+.connectBox{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:left}.connectActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actionBtn{border:0;border-radius:11px;padding:12px 15px;font-size:14px;font-weight:850;cursor:pointer;background:var(--green);color:#07111f}.actionBtn.secondary{background:transparent;border:1px solid var(--line);color:var(--white)}.actionBtn:disabled{opacity:.55}.connectStatus{font-size:13px;color:var(--muted);line-height:1.5;margin-top:9px}.eventForm{display:grid;gap:9px;margin-top:12px}.eventForm input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081525;color:var(--white);font-size:14px}.eventItem{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}.eventItem:last-child{border-bottom:0}
 @media(max-width:380px){.card{padding:22px 16px}.links{flex-direction:column}}
 </style>
 </head>
@@ -38,6 +39,21 @@ h1{font-size:30px;line-height:1.12;margin:0}.username,.location{color:var(--mute
 <div id="interests" class="pills"></div>
 <p id="bio" class="bio"></p>
 <div class="links" id="socialLinks"></div>
+<div class="connectBox" id="connectBox" hidden>
+  <div class="label" style="margin-top:0">RUNNER NETWORK</div>
+  <div id="connectStatus" class="connectStatus">Loading connection…</div>
+  <div class="connectActions" id="connectActions"></div>
+  <div id="whereWeMet" hidden>
+    <div class="label">WHERE WE MET</div>
+    <form class="eventForm" id="eventForm">
+      <input id="eventName" maxlength="100" placeholder="Race or event name" required>
+      <input id="eventDate" type="date">
+      <input id="eventLocation" maxlength="120" placeholder="Where did you meet?">
+      <button class="actionBtn" type="submit">Save memory</button>
+    </form>
+    <div id="eventList" class="connectStatus"></div>
+  </div>
+</div>
 <div class="label">PACEiD</div>
 <p style="color:#dce3ec;line-height:1.55;margin:9px 0 0">Meet runners. Build your network. Don't lose the people you meet.</p>
 <a class="cta" href="account.html">Create your PACEiD profile</a>
@@ -65,12 +81,104 @@ function addLink(container,label,value,base) {
     container.appendChild(a);
   } catch (_) {}
 }
+
+let viewedRunnerId = null;
+let signedInUser = null;
+let activeConnection = null;
+const connectBox = document.getElementById("connectBox");
+const connectStatus = document.getElementById("connectStatus");
+const connectActions = document.getElementById("connectActions");
+const whereWeMet = document.getElementById("whereWeMet");
+function actionButton(label,handler,secondary=false) {
+  const b=document.createElement("button");b.type="button";b.className="actionBtn"+(secondary?" secondary":"");b.textContent=label;
+  b.addEventListener("click",handler);connectActions.appendChild(b);return b;
+}
+function setConnectMessage(message) { connectStatus.textContent=message; }
+async function loadConnection() {
+  connectBox.hidden=false;connectActions.innerHTML="";whereWeMet.hidden=true;activeConnection=null;
+  if(!signedInUser) {
+    setConnectMessage("Log in to PACEiD to connect with this runner.");
+    const a=document.createElement("a");a.className="actionBtn";a.href="account.html";a.textContent="Log in or create account";a.style.textDecoration="none";connectActions.appendChild(a);return;
+  }
+  if(signedInUser.id===viewedRunnerId) { connectBox.hidden=true;return; }
+  const pairFilter="and(requester_id.eq."+signedInUser.id+",recipient_id.eq."+viewedRunnerId+"),and(requester_id.eq."+viewedRunnerId+",recipient_id.eq."+signedInUser.id+")";
+  const {data,error}=await client.from("connections").select("id,requester_id,recipient_id,status,accepted_at").or(pairFilter).maybeSingle();
+  if(error) { setConnectMessage("We couldn't check your connection yet. Please refresh and try again.");return; }
+  activeConnection=data;
+  if(!data) {
+    setConnectMessage("You haven't connected with this runner yet.");
+    actionButton("Connect",sendConnection);return;
+  }
+  if(data.status==="pending" && data.requester_id===signedInUser.id) {
+    setConnectMessage("Connection request sent. Waiting for this runner to accept.");
+    actionButton("Withdraw request",withdrawConnection,true);return;
+  }
+  if(data.status==="pending" && data.recipient_id===signedInUser.id) {
+    setConnectMessage("This runner wants to connect with you.");
+    actionButton("Accept",()=>respondToRequest("accepted"));
+    actionButton("Decline",()=>respondToRequest("declined"),true);return;
+  }
+  if(data.status==="accepted") {
+    setConnectMessage("You're connected. You can now save where you met.");
+    whereWeMet.hidden=false;loadEvents(data.id);return;
+  }
+  setConnectMessage("This connection request was previously declined. You can still view each other's public profiles.");
+}
+async function sendConnection() {
+  const b=connectActions.querySelector("button");if(b)b.disabled=true;
+  const {error}=await client.from("connections").insert({requester_id:signedInUser.id,recipient_id:viewedRunnerId,status:"pending"});
+  if(error) { setConnectMessage(error.code==="23505"?"A connection already exists between these runners. Refresh to see its status.":"We couldn't send that request. Please try again.");if(b)b.disabled=false;return; }
+  await loadConnection();
+}
+async function withdrawConnection() {
+  if(!activeConnection)return;
+  const {error}=await client.from("connections").delete().eq("id",activeConnection.id);
+  if(error){setConnectMessage("We couldn't withdraw the request. Please try again.");return;}
+  await loadConnection();
+}
+async function respondToRequest(status) {
+  if(!activeConnection)return;
+  const {error}=await client.from("connections").update({status,accepted_at:status==="accepted"?new Date().toISOString():null}).eq("id",activeConnection.id).eq("status","pending");
+  if(error){setConnectMessage("We couldn't update that request. Please try again.");return;}
+  await loadConnection();
+}
+async function loadEvents(connectionId) {
+  const list=document.getElementById("eventList");list.textContent="Loading shared memories…";
+  const {data,error}=await client.from("connection_events").select("id,event_name,event_date,location,created_at").eq("connection_id",connectionId).order("created_at",{ascending:false});
+  if(error){list.textContent="Couldn't load your shared memories.";return;}
+  list.innerHTML="";
+  if(!data.length){list.textContent="No memories saved yet. Add the race or trail where you met.";return;}
+  data.forEach(item=>{
+    const div=document.createElement("div");div.className="eventItem";
+    const title=document.createElement("strong");title.textContent=item.event_name;div.appendChild(title);
+    const details=[item.event_date,item.location].filter(Boolean).join(" • ");
+    if(details){const p=document.createElement("div");p.textContent=details;div.appendChild(p);}
+    list.appendChild(div);
+  });
+}
+document.getElementById("eventForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!activeConnection||activeConnection.status!=="accepted")return;
+  const button=event.currentTarget.querySelector("button");button.disabled=true;button.textContent="Saving…";
+  const {error}=await client.from("connection_events").insert({
+    connection_id:activeConnection.id,created_by:signedInUser.id,
+    event_name:document.getElementById("eventName").value.trim(),
+    event_date:document.getElementById("eventDate").value||null,
+    location:document.getElementById("eventLocation").value.trim()||null
+  });
+  if(error){setConnectMessage("Your memory couldn't be saved. Please try again.");}
+  else {event.currentTarget.reset();await loadEvents(activeConnection.id);}
+  button.disabled=false;button.textContent="Save memory";
+});
+
 async function loadRunner() {
   const id = new URLSearchParams(window.location.search).get("id");
   if (!id || !uuidPattern.test(id)) {
     statusEl.textContent = "This runner profile link doesn't look right. Ask the runner to share their PACEiD QR again.";
     return;
   }
+  viewedRunnerId=id;
+  const authResult=await client.auth.getUser();
+  signedInUser=authResult.data.user||null;
   const {data,error} = await client.from("profiles")
     .select("username,display_name,location,bio,avatar_url,interests,instagram_url,strava_url")
     .eq("id",id).maybeSingle();
@@ -98,6 +206,7 @@ async function loadRunner() {
   const links = document.getElementById("socialLinks");
   addLink(links,"Instagram",data.instagram_url,"https://instagram.com/");
   addLink(links,"Strava",data.strava_url,"https://www.strava.com/");
+  await loadConnection();
   statusEl.hidden = true;profileEl.hidden = false;
 }
 loadRunner().catch(() => { statusEl.textContent = "We couldn't load this runner profile right now. Please try again."; });
