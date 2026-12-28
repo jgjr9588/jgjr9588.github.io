@@ -62,6 +62,7 @@ input:focus,textarea:focus{border-color:var(--green)}
       <button class="btn" id="submitBtn" type="submit">Create account</button>
     </form>
     <div class="switch"><span id="switchText">Already have an account?</span> <button type="button" id="switchBtn">Log in</button></div>
+    <div class="switch"><button type="button" id="resendBtn">Resend confirmation email</button></div>
     <div class="message" id="authMessage" role="status" aria-live="polite"></div>
   </main>
 
@@ -156,6 +157,30 @@ function setMode(login) {
 }
 switchBtn.addEventListener("click", () => setMode(!isLogin));
 
+document.getElementById("resendBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  if (!email) {
+    showMessage(authMessage,"Enter the email address you used to create the test account, then tap Resend confirmation email.",true);
+    document.getElementById("email").focus();
+    return;
+  }
+  const resendBtn = document.getElementById("resendBtn");
+  resendBtn.disabled = true;
+  try {
+    const {error} = await paceidClient.auth.resend({
+      type:"signup",
+      email,
+      options:{emailRedirectTo:"https://paceid-preview-git-paceid-foundation-jgjr9588-7379.vercel.app/account.html"}
+    });
+    if (error) throw error;
+    showMessage(authMessage,"If this account is awaiting confirmation, a fresh confirmation email has been requested. Check your inbox and spam folder.");
+  } catch (error) {
+    showMessage(authMessage,error.message || "We couldn't resend the confirmation email. Please try again.",true);
+  } finally {
+    resendBtn.disabled = false;
+  }
+});
+
 document.getElementById("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   submitBtn.disabled = true;
@@ -164,7 +189,7 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   try {
     const result = isLogin
       ? await paceidClient.auth.signInWithPassword({email,password})
-      : await paceidClient.auth.signUp({email,password,options:{data:{display_name:"Runner"}}});
+      : await paceidClient.auth.signUp({email,password,options:{emailRedirectTo:"https://paceid-preview-git-paceid-foundation-jgjr9588-7379.vercel.app/account.html",data:{display_name:"Runner"}}});
     if (result.error) throw result.error;
     if (!isLogin && !result.data.session) {
       showMessage(authMessage,"Account created. Check your email for a confirmation link, then return here and log in.");
