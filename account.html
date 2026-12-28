@@ -117,12 +117,25 @@ input:focus,textarea:focus{border-color:var(--green)}
         <div class="preview-meta" id="previewInterests"></div>
         <div class="preview-links" id="previewLinks"></div>
       </div>
+      <section class="preview" id="runnerIdentity" hidden>
+        <div class="hint">YOUR PERMANENT RUNNER ID</div>
+        <div class="preview-name">Your PACEiD QR</div>
+        <p class="intro" style="margin:8px 0 14px">This QR opens your public runner profile. Your username can change without changing this identity link.</p>
+        <div id="runnerQr" style="width:220px;min-height:220px;margin:0 auto 14px;padding:10px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center"></div>
+        <div class="hint" id="runnerUrl" style="text-align:center;overflow-wrap:anywhere"></div>
+        <div class="actions">
+          <button class="btn" id="copyRunnerLink" type="button">Copy profile link</button>
+          <a class="btn secondary" id="openRunnerProfile" href="#" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Open public profile</a>
+        </div>
+        <div class="hint" style="margin-top:12px">Pilot note: this preview address is for testing. We’ll switch the QR destination to PACEiD’s permanent custom domain before printing pilot stickers.</div>
+      </section>
     </section>
   </main>
   <div class="footer">PACEiD • Your running network</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const SUPABASE_URL = "https://immdywasyhodzqafrvdc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cS2esFWhS4G9GgU5F-9G9A_wQOZVRwS";
@@ -222,6 +235,7 @@ async function loadProfile() {
     return;
   }
   if (data) {
+    showRunnerIdentity(currentUser.id);
     document.getElementById("displayName").value = data.display_name || "";
     document.getElementById("username").value = data.username || "";
     document.getElementById("location").value = data.location || "";
@@ -232,6 +246,33 @@ async function loadProfile() {
     if (data.username) renderPreview(data);
   }
 }
+
+function showRunnerIdentity(userId) {
+  const section = document.getElementById("runnerIdentity");
+  const qrBox = document.getElementById("runnerQr");
+  const url = new URL("runner.html", window.location.href);
+  url.searchParams.set("id", userId);
+  const profileUrl = url.toString();
+  section.hidden = false;
+  document.getElementById("runnerUrl").textContent = profileUrl;
+  document.getElementById("openRunnerProfile").href = profileUrl;
+  qrBox.innerHTML = "";
+  if (window.QRCode) {
+    new QRCode(qrBox, {text:profileUrl,width:200,height:200,colorDark:"#07111f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  } else {
+    qrBox.textContent = "QR generator unavailable. Refresh to try again.";
+    qrBox.style.color = "#07111f";
+  }
+}
+document.getElementById("copyRunnerLink").addEventListener("click", async () => {
+  const url = document.getElementById("runnerUrl").textContent;
+  try {
+    await navigator.clipboard.writeText(url);
+    showMessage(profileMessage,"Your public PACEiD profile link has been copied.");
+  } catch (_) {
+    showMessage(profileMessage,"Copy isn't available in this browser. Press and hold the profile link to copy it.",true);
+  }
+});
 
 function renderPreview(p) {
   document.getElementById("profilePreview").hidden = false;
@@ -264,6 +305,7 @@ document.getElementById("profileForm").addEventListener("submit", async (event) 
     const {error} = await paceidClient.from("profiles").upsert(profile,{onConflict:"id"});
     if (error) throw error;
     renderPreview(profile);
+    showRunnerIdentity(currentUser.id);
     showMessage(profileMessage,"Your PACEiD runner profile has been saved.");
   } catch (error) {
     showMessage(profileMessage,error.message || "We couldn't save your profile. Please try again.",true);
