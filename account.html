@@ -34,7 +34,7 @@ input:focus,textarea:focus{border-color:var(--green)}
 #authPanel .btn{width:100%;margin-top:20px}
 .switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
 .switch button{border:0;background:none;color:var(--green);font-weight:800;font-size:14px;cursor:pointer;padding:5px}
-#forgotBtn{display:none}
+#forgotBtn{display:inline}
 .preview{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(8,21,37,.65);margin-top:22px}
 .preview-name{font-size:21px;font-weight:850;margin:4px 0}
 .preview-meta{font-size:13px;color:var(--muted)}
@@ -183,7 +183,7 @@ function setMode(login) {
   document.getElementById("password").required = true;
   document.getElementById("passwordLabel").style.display = "";
   document.getElementById("password").style.display = "";
-  document.getElementById("forgotBtn").style.display = login ? "inline" : "none";
+  document.getElementById("forgotBtn").style.display = "inline";
   authMessage.style.display = "none";
 }
 switchBtn.addEventListener("click", () => setMode(!isLogin));
