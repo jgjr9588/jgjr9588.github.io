@@ -34,6 +34,7 @@ input:focus,textarea:focus{border-color:var(--green)}
 #authPanel .btn{width:100%;margin-top:20px}
 .switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}
 .switch button{border:0;background:none;color:var(--green);font-weight:800;font-size:14px;cursor:pointer;padding:5px}
+#forgotBtn{display:none}
 .preview{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(8,21,37,.65);margin-top:22px}
 .preview-name{font-size:21px;font-weight:850;margin:4px 0}
 .preview-meta{font-size:13px;color:var(--muted)}
@@ -62,11 +63,22 @@ input:focus,textarea:focus{border-color:var(--green)}
       <button class="btn" id="submitBtn" type="submit">Create account</button>
     </form>
     <div class="switch"><span id="switchText">Already have an account?</span> <button type="button" id="switchBtn">Log in</button></div>
+    <div class="switch"><button type="button" id="forgotBtn">Forgot password?</button></div>
     <div class="switch"><button type="button" id="resendBtn">Resend confirmation email</button></div>
     <div class="message" id="authMessage" role="status" aria-live="polite"></div>
   </main>
 
   <main id="app">
+    <section class="card" id="passwordRecoveryPanel" hidden>
+      <h1>Choose a new password.</h1>
+      <p class="intro">Your email link brought you back to PACEiD. Set a new password for this account.</p>
+      <form id="passwordRecoveryForm">
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        <div class="actions"><button class="btn" id="updatePasswordBtn" type="submit">Save new password</button></div>
+        <div class="message" id="recoveryMessage" role="status" aria-live="polite"></div>
+      </form>
+    </section>
     <section class="card">
       <h1>Build your runner profile.</h1>
       <p class="intro">This is your identity in PACEiD. Add the details other runners should see when they find you.</p>
@@ -141,6 +153,7 @@ const SUPABASE_URL = "https://immdywasyhodzqafrvdc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cS2esFWhS4G9GgU5F-9G9A_wQOZVRwS";
 const paceidClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let isLogin = false;
+let isPasswordResetRequest = false;
 let currentUser = null;
 
 const authPanel = document.getElementById("authPanel");
@@ -166,9 +179,26 @@ function setMode(login) {
   switchText.textContent = login ? "New to PACEiD?" : "Already have an account?";
   switchBtn.textContent = login ? "Create account" : "Log in";
   document.getElementById("password").autocomplete = login ? "current-password" : "new-password";
+  isPasswordResetRequest = false;
+  document.getElementById("password").required = true;
+  document.getElementById("password").parentElement.style.display = "";
+  document.getElementById("forgotBtn").style.display = login ? "inline" : "none";
   authMessage.style.display = "none";
 }
 switchBtn.addEventListener("click", () => setMode(!isLogin));
+
+document.getElementById("forgotBtn").addEventListener("click", () => {
+  isPasswordResetRequest = true;
+  heading.textContent = "Reset your password";
+  intro.textContent = "Enter the email address on your PACEiD account. We’ll send you a secure link to choose a new password.";
+  document.getElementById("password").required = false;
+  document.getElementById("password").parentElement.style.display = "none";
+  submitBtn.textContent = "Send reset link";
+  document.getElementById("forgotBtn").style.display = "none";
+  switchText.textContent = "Remembered it?";
+  switchBtn.textContent = "Back to log in";
+  authMessage.style.display = "none";
+});
 
 document.getElementById("resendBtn").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
@@ -200,6 +230,12 @@ document.getElementById("authForm").addEventListener("submit", async (event) => 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   try {
+    if (isPasswordResetRequest) {
+      const {error} = await paceidClient.auth.resetPasswordForEmail(email,{redirectTo:"https://paceid-preview-git-paceid-foundation-jgjr9588-7379.vercel.app/account.html"});
+      if (error) throw error;
+      showMessage(authMessage,"If an account exists for that email, we’ve sent a password reset link. Check your inbox and spam folder.");
+      return;
+    }
     const result = isLogin
       ? await paceidClient.auth.signInWithPassword({email,password})
       : await paceidClient.auth.signUp({email,password,options:{emailRedirectTo:"https://paceid-preview-git-paceid-foundation-jgjr9588-7379.vercel.app/account.html",data:{display_name:"Runner"}}});
@@ -332,10 +368,36 @@ async function logOut() {
 }
 document.getElementById("logoutBtn").addEventListener("click",logOut);
 
+document.getElementById("passwordRecoveryForm").addEventListener("submit",async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("updatePasswordBtn");
+  const message = document.getElementById("recoveryMessage");
+  button.disabled = true;
+  try {
+    const password = document.getElementById("newPassword").value;
+    const {error} = await paceidClient.auth.updateUser({password});
+    if (error) throw error;
+    document.getElementById("passwordRecoveryPanel").hidden = true;
+    document.getElementById("passwordRecoveryForm").reset();
+    showMessage(profileMessage,"Your password has been updated. You can now log in with your new password.");
+  } catch (error) {
+    showMessage(message,error.message || "We couldn’t update your password. Please try again.",true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 paceidClient.auth.getSession().then(({data}) => {
   if (data.session) showApp(data.session.user);
 });
-paceidClient.auth.onAuthStateChange((_event,session) => {
+paceidClient.auth.onAuthStateChange((event,session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    showApp(session.user).then(() => {
+      document.getElementById("passwordRecoveryPanel").hidden = false;
+      document.getElementById("newPassword").focus();
+    });
+    return;
+  }
   if (session && (!currentUser || currentUser.id !== session.user.id)) showApp(session.user);
 });
 </script>
